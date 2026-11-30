@@ -1,0 +1,26 @@
+# Import existing files into beets' DB without touching the audio files.
+plugins: []
+
+import:
+  autotag: no
+  write: no
+  copy: no
+  move: no
+  link: no
+  hardlink: no
+  reflink: no
+
+  fix_ext_inplace: no
+  remux_mp3_in_wav: no
+  set_fields: {}
+
+  quiet: yes
+  quiet_fallback: skip
+  none_rec_action: skip
+  default_action: asis
+  timid: no
+  resume: no
+  incremental: yes
+  incremental_skip_later: yes
+
+  group_albums: no

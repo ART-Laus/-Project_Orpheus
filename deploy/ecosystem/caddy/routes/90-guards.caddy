@@ -1,0 +1,8 @@
+# No Media or VPN subsystem exists yet. These are guards, not services:
+# without them unknown paths would silently fall through to Immich at /.
+@not_yet {
+	path /media /media/* /vpn /vpn/*
+}
+handle @not_yet {
+	respond "Not found" 404
+}

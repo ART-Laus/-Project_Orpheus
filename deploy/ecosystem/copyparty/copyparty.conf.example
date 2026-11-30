@@ -1,0 +1,25 @@
+# Generated for the Orpheus ecosystem. Mode 0600; contains the upload credential.
+[global]
+  rp-loc: /music/uploads
+  rproxy: 1
+  xff-hdr: x-forwarded-for
+  hist: /data
+  e2dsa
+  xau: f,,/bin/sh,/hooks/ready.sh,--
+  no-thumb
+  no-del
+  no-mv
+  no-cp
+  no-dav
+  no-zip
+
+[accounts]
+  admin: <COPYPARTY_ADMIN_HASH>
+
+[/]
+  //NULL
+
+[/incoming]
+  /inbox/incoming
+  accs:
+    rw: admin

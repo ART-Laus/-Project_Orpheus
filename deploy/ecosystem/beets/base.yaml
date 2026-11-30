@@ -1,0 +1,3 @@
+library: /data/musiclibrary.db
+directory: /library
+clutter: []

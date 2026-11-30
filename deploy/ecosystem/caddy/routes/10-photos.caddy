@@ -1,0 +1,8 @@
+# Immich cannot be served under a sub-path (official limitation).
+# The agreed address is the site root; /photos/ is a redirect to it.
+@photos_alias {
+	path /photos /photos/*
+}
+handle @photos_alias {
+	redir * / 302
+}

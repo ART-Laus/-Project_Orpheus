@@ -1,0 +1,63 @@
+# New uploads: autotag, move into /library, write tags/art to moved copies.
+plugins:
+  - musicbrainz
+  - chroma
+  - fetchart
+  - embedart
+  - albumtypes
+  - ftintitle
+  - duplicates
+  - badfiles
+  - filefilter
+
+import:
+  autotag: yes
+  copy: no
+  move: yes
+  link: no
+  hardlink: no
+  reflink: no
+  write: yes
+
+  quiet: yes
+  quiet_fallback: skip
+  none_rec_action: skip
+  default_action: apply
+  timid: no
+  incremental: yes
+  incremental_skip_later: yes
+  resume: no
+
+  fix_ext_inplace: no
+  remux_mp3_in_wav: no
+
+match:
+  strong_rec_thresh: 0.10
+  max_rec:
+    missing_tracks: medium
+    unmatched_tracks: medium
+  ignored:
+    - missing_tracks
+    - unmatched_tracks
+
+chroma:
+  auto: yes
+
+fetchart:
+  auto: yes
+  sources:
+    - filesystem
+    - coverart
+    - itunes
+    - amazon
+    - albumart
+  fetch_for_asis: no
+
+embedart:
+  auto: yes
+  ifempty: no
+  compare_threshold: 0
+  remove_art_file: no
+  clearart_on_import: no
+
+art_filename: cover.jpg

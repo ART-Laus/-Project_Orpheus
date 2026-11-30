@@ -1,0 +1,28 @@
+{
+	admin off
+}
+
+orpheus.tail5d0ceb.ts.net {
+	# Stock Caddy 2.11.9 has tls.get_certificate.tailscale: certificate is
+	# fetched from the local tailscaled daemon and renewed automatically.
+	tls {
+		get_certificate tailscale
+	}
+
+	import routes/*.caddy
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	# Immich officially requires the root path of a (sub)domain.
+	# /photos/ redirects here; see routes/10-photos.caddy.
+	handle {
+		reverse_proxy host.containers.internal:2283 {
+			header_up Host {host}
+			header_up X-Real-IP {client_ip}
+			header_up X-Forwarded-Proto https
+			flush_interval -1
+		}
+	}
+}

@@ -1,0 +1,65 @@
+# Music subsystem. Every route keeps its /music prefix: Navidrome uses
+# ND_BASEURL, Copyparty uses rp-loc and Tagr is built with basePath.
+# Trailing slashes are left to each app to canonicalise; Caddy only proxies.
+
+@music_navidrome {
+	path /music/navidrome /music/navidrome/*
+}
+handle @music_navidrome {
+	reverse_proxy host.containers.internal:4533 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+		flush_interval -1
+	}
+}
+
+@music_uploads {
+	path /music/uploads /music/uploads/*
+}
+handle @music_uploads {
+	reverse_proxy copyparty:3923 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+		flush_interval -1
+	}
+}
+
+# Tagr's trash can permanently delete library files. This deployment is
+# tag-editing only, so the trash API is blocked at the gateway.
+@music_tags_trash {
+	path /music/tags/api/trash /music/tags/api/trash/*
+}
+handle @music_tags_trash {
+	respond "Trash is disabled in this deployment" 403
+}
+
+@music_tags {
+	path /music/tags /music/tags/*
+}
+handle @music_tags {
+	reverse_proxy tagr:3000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+		flush_interval -1
+	}
+}
+
+# Auth.js (Tagr) can emit unprefixed /api/auth URLs; route only Auth.js paths
+# to Tagr. Immich also uses /api/auth/*, so do not catch all.
+@tagr_auth {
+	path /api/auth/providers /api/auth/providers/* /api/auth/csrf /api/auth/csrf/* /api/auth/session /api/auth/session/* /api/auth/signin /api/auth/signin/* /api/auth/signout /api/auth/signout/* /api/auth/callback /api/auth/callback/* /api/auth/error /api/auth/error/* /api/auth/_log /api/auth/_log/*
+}
+handle @tagr_auth {
+	rewrite /music/tags{http.request.uri.path}
+	reverse_proxy tagr:3000 {
+		header_up X-Forwarded-Proto https
+		flush_interval -1
+	}
+}
+
+@music_root {
+	path /music /music/
+}
+handle @music_root {
+	redir * /music/navidrome/ 302
+}
