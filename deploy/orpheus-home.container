@@ -1,0 +1,49 @@
+# Orpheus Home — rootless Podman Quadlet (systemd user unit).
+#
+# Install:
+#   mkdir -p ~/.config/containers/systemd
+#   cp deploy/orpheus-home.container deploy/orpheus-home.volume ~/.config/containers/systemd/
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now orpheus-home.service
+#
+# Build the image first:
+#   podman build -t orpheus-home:latest --build-arg BASE_PATH=/home/ .
+#
+# Set the admin password either on first run through the UI (recommended) or
+# through a Podman secret:
+#   printf '%s' 'a-long-password' | podman secret create orpheus-home-admin -
+# and uncomment the Secret=/ORPHEUS_ADMIN_PASSWORD_FILE lines below.
+
+[Unit]
+Description=Orpheus Home personal start page
+Wants=network-online.target
+After=network-online.target
+
+[Container]
+Image=localhost/orpheus-home:latest
+ContainerName=orpheus-home
+PublishPort=127.0.0.1:8090:3000
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=DATA_DIR=/data
+Environment=ORPHEUS_PUBLIC_ORIGIN=https://orpheus.tail5d0ceb.ts.net
+Environment=ORPHEUS_SECURE_COOKIES=1
+Environment=ORPHEUS_COOKIE_PATH=/home
+# Secret=orpheus-home-admin,type=mount
+# Environment=ORPHEUS_ADMIN_PASSWORD_FILE=/run/secrets/orpheus-home-admin
+Volume=orpheus-home-data:/data:Z
+ReadOnly=true
+Tmpfs=/tmp:size=16m
+DropCapability=ALL
+NoNewPrivileges=true
+HealthCmd=node -e "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HealthInterval=30s
+HealthTimeout=5s
+HealthStartPeriod=10s
+HealthRetries=3
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
