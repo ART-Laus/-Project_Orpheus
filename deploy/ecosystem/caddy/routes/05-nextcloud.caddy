@@ -1,0 +1,18 @@
+# Nextcloud (files only). Caddy strips the /nextcloud prefix before proxying:
+# Nextcloud is installed at the internal site root and is told the external
+# webroot through OVERWRITEWEBROOT=/nextcloud. Do not publish this pod
+# directly; Caddy reaches it over the shared orpheus-ecosystem network.
+
+@nextcloud_root path /nextcloud
+handle @nextcloud_root {
+	redir * /nextcloud/ 308
+}
+
+handle_path /nextcloud/* {
+	reverse_proxy nextcloud:80 {
+		header_up Host {host}
+		header_up X-Real-IP {client_ip}
+		header_up X-Forwarded-Proto https
+		flush_interval -1
+	}
+}

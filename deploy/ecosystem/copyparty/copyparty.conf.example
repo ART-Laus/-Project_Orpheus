@@ -3,6 +3,7 @@
   rp-loc: /music/uploads
   rproxy: 1
   xff-hdr: x-forwarded-for
+  xff-src: 10.89.50.0/24
   hist: /data
   e2dsa
   xau: f,,/bin/sh,/hooks/ready.sh,--

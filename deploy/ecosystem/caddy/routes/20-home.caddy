@@ -1,0 +1,12 @@
+# Orpheus Home. Container is attached to this network by compose.yaml.
+# Keep BASE_PATH=/home/ in the image build so assets and /api match.
+
+redir /home /home/ 308
+
+handle_path /home/* {
+	reverse_proxy orpheus-home:3000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+		flush_interval -1
+	}
+}
