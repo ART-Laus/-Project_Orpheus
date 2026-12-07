@@ -1,0 +1,15 @@
+node_modules
+dist
+data
+coverage
+test-results
+playwright-report
+.git
+.gitignore
+.env
+.env.*
+*.log
+deploy
+docs
+tests
+*.md

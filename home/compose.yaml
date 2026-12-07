@@ -1,0 +1,75 @@
+# Orpheus Home — Podman / Docker Compose deployment.
+#
+#   cp .env.example .env      # optional, review the values
+#   podman compose up -d --build
+#
+# The app is intentionally published to loopback only. Put Caddy (or another
+# reverse proxy) in front of it; see deploy/Caddyfile.snippet.
+
+services:
+  orpheus-home:
+    container_name: orpheus-home
+    image: orpheus-home:latest
+    build:
+      context: .
+      args:
+        BASE_PATH: /home/
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      DATA_DIR: /data
+      ORPHEUS_PUBLIC_ORIGIN: ${ORPHEUS_PUBLIC_ORIGIN:-https://orpheus.tail5d0ceb.ts.net}
+      ORPHEUS_SECURE_COOKIES: ${ORPHEUS_SECURE_COOKIES:-1}
+      ORPHEUS_COOKIE_PATH: ${ORPHEUS_COOKIE_PATH:-/home}
+      ORPHEUS_ADMIN_PASSWORD: ${ORPHEUS_ADMIN_PASSWORD:-}
+      ORPHEUS_ADMIN_PASSWORD_FILE: ${ORPHEUS_ADMIN_PASSWORD_FILE:-}
+      # Recommended: leave the password unset and create it in the UI on first
+      # run. For unattended setups mount a secret and set the *_FILE variant,
+      # for example:
+      #   secrets:
+      #     orpheus-home-admin:
+      #       file: ./secrets/orpheus-home-admin
+      #   services.orpheus-home.secrets: [orpheus-home-admin]
+      #   ORPHEUS_ADMIN_PASSWORD_FILE: /run/secrets/orpheus-home-admin
+    ports:
+      - "127.0.0.1:8090:3000"
+    volumes:
+      - orpheus-home-data:/data
+    # The Orpheus gateway runs Caddy in a container on this existing network.
+    # Joining it lets Caddy reach the app as http://orpheus-home:3000 without
+    # exposing any extra host port. Remove this if Caddy runs on the host.
+    networks:
+      - orpheus-ecosystem
+    # Health checks resolve ORPHEUS_PUBLIC_ORIGIN (a *.ts.net name). Podman's
+    # default resolver does not see Tailscale MagicDNS, so point the container
+    # at the local tailscaled DNS listener. Without this all checks fail with
+    # "нет ответа" even when the services are healthy.
+    dns:
+      - 100.100.100.100
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+networks:
+  orpheus-ecosystem:
+    external: true
+
+volumes:
+  orpheus-home-data:
+    name: orpheus-home-data

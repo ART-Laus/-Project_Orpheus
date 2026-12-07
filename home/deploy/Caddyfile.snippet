@@ -1,0 +1,27 @@
+# Orpheus Home — Caddy route.
+#
+# Add this block to the site that already serves https://orpheus.tail5d0ceb.ts.net.
+# `handle_path` strips the /home prefix before proxying, so the Node server
+# always sees `/api/...` and `/assets/...` at its root. The frontend is built
+# with BASE_PATH=/home/ (see compose.yaml / Dockerfile build args).
+#
+# Keep BASE_PATH and this route in sync if you change the public prefix.
+
+redir /home /home/ 308
+
+# Orpheus Home is attached to the orpheus-ecosystem network, the same one the
+# Caddy container uses. No extra host port is exposed.
+handle_path /home/* {
+	reverse_proxy orpheus-home:3000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+		flush_interval -1
+	}
+}
+
+# If Caddy runs directly on the host instead of in a container, use the
+# loopback port published by compose.yaml:
+#
+# handle_path /home/* {
+# 	reverse_proxy 127.0.0.1:8090
+# }
