@@ -16,13 +16,16 @@
 
 [Unit]
 Description=Orpheus Home personal start page
-Wants=network-online.target
-After=network-online.target
+Wants=network-online.target orpheus-ecosystem-network.service
+After=network-online.target orpheus-ecosystem-network.service
 
 [Container]
 Image=localhost/orpheus-home:latest
 ContainerName=orpheus-home
 PublishPort=127.0.0.1:8090:3000
+# Join the network used by the containerised Caddy gateway, so Caddy can
+# proxy to http://orpheus-home:3000. The network must already exist.
+Network=orpheus-ecosystem
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=DATA_DIR=/data

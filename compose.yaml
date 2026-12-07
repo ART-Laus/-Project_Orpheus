@@ -37,6 +37,11 @@ services:
       - "127.0.0.1:8090:3000"
     volumes:
       - orpheus-home-data:/data
+    # The Orpheus gateway runs Caddy in a container on this existing network.
+    # Joining it lets Caddy reach the app as http://orpheus-home:3000 without
+    # exposing any extra host port. Remove this if Caddy runs on the host.
+    networks:
+      - orpheus-ecosystem
     read_only: true
     tmpfs:
       - /tmp:size=16m
@@ -54,6 +59,10 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+
+networks:
+  orpheus-ecosystem:
+    external: true
 
 volumes:
   orpheus-home-data:

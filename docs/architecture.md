@@ -30,7 +30,8 @@
   ▼
 Caddy  https://orpheus.tail5d0ceb.ts.net
   ├─ /music/*, /nextcloud/*, …  → существующие сервисы
-  └─ handle_path /home/*        → 127.0.0.1:8090
+  └─ handle_path /home/*        → orpheus-home:3000
+                                     (сеть orpheus-ecosystem)
                                      │
                                      ▼
                               ┌──────────────────┐
@@ -40,7 +41,10 @@ Caddy  https://orpheus.tail5d0ceb.ts.net
                               └──────────────────┘
 ```
 
-- Контейнер публикует только `127.0.0.1:8090`; внешний порт не открывается.
+- Caddy и Orpheus Home подключены к общей сети `orpheus-ecosystem`, поэтому
+  проксирование идёт по имени контейнера без дополнительных портов.
+- Для диагностики и варианта с Caddy на хосте контейнер также публикует
+  `127.0.0.1:8090`; внешний порт не открывается.
 - `handle_path` срезает `/home`, поэтому Node видит `/api/...` и `/assets/...`
   в корне.
 - Клиент собирается с `BASE_PATH=/home/`, чтобы URL ассетов и API совпадали с
@@ -263,9 +267,14 @@ ToastProvider
 
 - Образ: multi-stage `Dockerfile`, runtime — `node:22-alpine`, пользователь
   `node`, запись только в `/data`.
-- `compose.yaml` и Quadlet-юниты используют loopback-порт `8090`, read-only
-  rootfs, `tmpfs /tmp`, `cap_drop: ALL`, `no-new-privileges`, healthcheck.
-- TLS и внешний маршрут — на Caddy (`deploy/Caddyfile.snippet`).
+- `compose.yaml` подключает контейнер к сети `orpheus-ecosystem` и публикует
+  loopback-порт `8090`. Read-only rootfs, `tmpfs /tmp`, `cap_drop: ALL`,
+  `no-new-privileges`, healthcheck.
+- Автозапуск после перезагрузки: compose-юнит
+  `deploy/orpheus-home-compose.service` либо Quadlet-юниты (взаимоисключающие
+  варианты). Требуется linger для пользовательского systemd.
+- TLS и внешний маршрут — на Caddy (`deploy/Caddyfile.snippet`). Контейнерный
+  Caddy проксирует на `orpheus-home:3000`, хостовый — на `127.0.0.1:8090`.
 - Обновление: пересобрать образ и перезапустить контейнер; том сохраняется.
 - Резервное копирование: UI (копии/экспорт) или снимок тома
   (`podman volume export orpheus-home-data`).

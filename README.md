@@ -108,6 +108,7 @@ podman build -t orpheus-home:latest --build-arg BASE_PATH=/home/ .
 podman volume create orpheus-home-data
 podman run -d --name orpheus-home --restart unless-stopped \
   --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges \
+  --network orpheus-ecosystem \
   -p 127.0.0.1:8090:3000 \
   -v orpheus-home-data:/data:Z \
   -e NODE_ENV=production -e DATA_DIR=/data \
@@ -128,14 +129,41 @@ systemctl --user enable --now orpheus-home.service
 Пароль администратора лучше задать через UI при первом запуске либо через
 Podman secret и `ORPHEUS_ADMIN_PASSWORD_FILE` (см. комментарии в юните).
 
+Compose можно оставить под управлением systemd, чтобы приложение поднималось
+после перезагрузки (нужен включённый linger: `loginctl enable-linger $USER`):
+
+```bash
+cp deploy/orpheus-home-compose.service ~/.config/systemd/user/orpheus-home.service
+systemctl --user daemon-reload
+systemctl --user enable --now orpheus-home.service
+```
+
+Не используйте одновременно compose-юнит и Quadlet: оба управляют одним и тем
+же именем контейнера. Обновление через юнит:
+`systemctl --user restart orpheus-home` после `git pull`; образ
+пересобирается командой `podman compose build`.
+
 ### Caddy
 
 Добавьте маршрут в существующий сайт (полный пример —
-`deploy/Caddyfile.snippet`):
+`deploy/Caddyfile.snippet`). Если Caddy тоже работает в контейнере, подключите
+его к сети `orpheus-ecosystem` (как в `compose.yaml`) и проксируйте по имени
+контейнера:
 
 ```caddyfile
 redir /home /home/ 308
 
+handle_path /home/* {
+	reverse_proxy orpheus-home:3000 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {client_ip}
+	}
+}
+```
+
+Если Caddy установлен на хосте, используйте опубликованный loopback-порт:
+
+```caddyfile
 handle_path /home/* {
 	reverse_proxy 127.0.0.1:8090
 }
@@ -146,8 +174,8 @@ handle_path /home/* {
 отдельный внешний порт не нужен.
 
 Если приложение нужно повесить в корень домена, соберите образ с
-`--build-arg BASE_PATH=/` и используйте `reverse_proxy 127.0.0.1:8090` без
-`handle_path`.
+`--build-arg BASE_PATH=/` и уберите `handle_path`, сохранив `reverse_proxy`
+на `orpheus-home:3000` или `127.0.0.1:8090`.
 
 ## Переменные окружения
 
@@ -218,7 +246,7 @@ shared/     доменная модель, валидация, операции,
 server/     Express API, ConfigStore, AuthService, HealthMonitor
 src/        React-клиент: страницы, компоненты, состояние, темы
 tests/      Vitest: unit + API-интеграция
-deploy/     Caddyfile-сниппет и Quadlet-юниты
+deploy/     Caddyfile-сниппет, Quadlet- и systemd-юниты
 docs/       архитектура и дизайн-система
 ```
 
