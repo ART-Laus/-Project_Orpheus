@@ -42,6 +42,12 @@ services:
     # exposing any extra host port. Remove this if Caddy runs on the host.
     networks:
       - orpheus-ecosystem
+    # Health checks resolve ORPHEUS_PUBLIC_ORIGIN (a *.ts.net name). Podman's
+    # default resolver does not see Tailscale MagicDNS, so point the container
+    # at the local tailscaled DNS listener. Without this all checks fail with
+    # "нет ответа" even when the services are healthy.
+    dns:
+      - 100.100.100.100
     read_only: true
     tmpfs:
       - /tmp:size=16m

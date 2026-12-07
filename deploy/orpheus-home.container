@@ -26,6 +26,8 @@ PublishPort=127.0.0.1:8090:3000
 # Join the network used by the containerised Caddy gateway, so Caddy can
 # proxy to http://orpheus-home:3000. The network must already exist.
 Network=orpheus-ecosystem
+# Resolve the public *.ts.net origin for server-side health checks.
+DNS=100.100.100.100
 Environment=NODE_ENV=production
 Environment=PORT=3000
 Environment=DATA_DIR=/data
