@@ -24,3 +24,28 @@ devlog/
 
 # Локальный демон Soulseek (slskd) — бинарник и конфиг с кредами
 tools/slskd/
+
+# Orpheus runtime and media data (never commit)
+.backups/
+Nextcloud/
+Photos/
+Music/
+Library/
+runtime/
+state/
+cache/
+config/
+
+# Live secrets and generated state inside deploy/ecosystem
+deploy/ecosystem/secrets/
+deploy/ecosystem/backups/
+deploy/ecosystem/copyparty/copyparty.conf
+deploy/ecosystem/tagr/*.env
+deploy/ecosystem/**/*.db
+deploy/ecosystem/**/*.db-*
+deploy/ecosystem/**/*.log
+
+# Orpheus Home app
+home/node_modules/
+home/dist/
+home/.env
