@@ -6,6 +6,11 @@
 # The app is intentionally published to loopback only. Put Caddy (or another
 # reverse proxy) in front of it; see deploy/Caddyfile.snippet.
 
+# Keep the Compose project name stable even though the checkout moved from
+# ~/orpheus-home to ~/Orpheus/home, so the existing container and volume are
+# adopted instead of duplicated.
+name: orpheus-home
+
 services:
   orpheus-home:
     container_name: orpheus-home
