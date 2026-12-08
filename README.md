@@ -8,6 +8,31 @@
 - **Обложки**: встроенные в файл, ≥ 1000×1000
 - **Этап**: 1 из 6 (см. `ROADMAP.md`)
 
+## Репозиторий
+
+Проект объединяет библиотеку, домашний сервер и NixOS-интеграцию:
+
+```
+src/orpheus/       Python-ядро: импорт, дедупликация, библиотека
+scripts/           служебные скрипты (coverage, reconcile и т. п.)
+home/              Orpheus Home — стартовая страница (React + Express)
+nix/services/      Home Manager-модули: Navidrome, FileBrowser, Immich, Nextcloud
+nix/daemon/        Orpheus music daemon (mpv + Navidrome, IPC)
+deploy/ecosystem/  Caddy, Copyparty, Tagr, beets, systemd-скрипты
+```
+
+`nixos-config` подключает проект как flake input:
+
+```nix
+inputs.orpheus.url = "github:ART-Laus/-Project_Orpheus";
+# home/features/desktop/default.nix
+inputs.orpheus.homeManagerModules.default
+```
+
+Большие данные (`Nextcloud/`, `Photos/`, `runtime/`, `cache/`, `state/`,
+`config/`, `.backups/`) и секреты в Git не попадают. Документация Orpheus Home
+ведётся в `~/Documents/ALN/homelab`.
+
 ## Установка
 
 ```bash
@@ -67,7 +92,7 @@ orpheus dedup apply           # перелинковка плейлистов и
 CSV-импорт идемпотентен: повторный запуск заменяет плейлисты свежими снимками,
 треки не дублируются. Жанры исполнителей в CSV отсутствуют — добираются позже.
 
-## Структура
+## Структура Python-ядра
 
 ```
 data/db/       внутренняя база (JSON): spotify, artists, albums, playlists, tracks
@@ -76,4 +101,4 @@ src/orpheus/   ядро проекта
 devlog/        личный девлог (переносится в Obsidian, не в git)
 ```
 
-Подробности — в `ARCHITECTURE.md`.
+Подробности — в `ARCHITECTURE.md`, `home/README.md` и `nix/`.
