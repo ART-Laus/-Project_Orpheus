@@ -1,9 +1,11 @@
 # Orpheus ecosystem — рабочие конфиги
 
-Копия конфигурации музыкальной экосистемы из `~/.config/orpheus/ecosystem`,
-подготовленная для репозитория проекта. Сама система разворачивается Nix-модулями
-в репозитории [`ART-Laus/nixos-config`](https://github.com/ART-Laus/nixos-config);
-здесь хранятся только файлы, которые редактируются как рабочие конфиги сервисов.
+Рабочая конфигурация музыкальной экосистемы. Каталог является источником истины:
+на этой машине `~/.config/orpheus/ecosystem` — симлинк сюда, поэтому правки
+сразу попадают в репозиторий (и наоборот).
+
+NixOS-модули сервисов находятся в `~/Orpheus/nix/services`; `nixos-config`
+подключает их как flake input `orpheus`.
 
 ## Состав
 
@@ -19,23 +21,27 @@
 
 ## Секреты здесь не хранятся
 
-- `~/.config/orpheus/ecosystem/secrets/` — настоящие ключи и пароли, режим `0600`;
-- `~/.config/orpheus/photos/secrets/db_password` — пароль БД Immich;
+- `deploy/ecosystem/secrets/` — настоящие ключи и пароли, режим `0600` (в `.gitignore`);
+- `config/photos/secrets/db_password` — пароль БД Immich (в `.gitignore`);
+- `deploy/ecosystem/copyparty/copyparty.conf` — реальный конфиг с хэшем (в `.gitignore`);
 - `copyparty.conf.example` — вместо хэша учётки стоит `<COPYPARTY_ADMIN_HASH>`.
 
-Настоящий `copyparty.conf` создаётся локально с режимом `0600`. Секреты не должны
-попадать в Git, Nix, env или историю команд.
+Секреты не должны попадать в Git, Nix, env или историю команд. Резервные копии
+конфигов — в `deploy/ecosystem/backups/` (тоже вне Git).
 
-## Установка
+## Установка на другой машине
 
 ```bash
-install -d -m 700 ~/.config/orpheus/ecosystem
-cp -a deploy/ecosystem/. ~/.config/orpheus/ecosystem/
-chmod 700 ~/.config/orpheus/ecosystem
-chmod 600 ~/.config/orpheus/ecosystem/secrets/*
-# заполнить secrets/ вручную, затем:
+git clone git@github.com:ART-Laus/-Project_Orpheus.git ~/Orpheus
+install -d -m 700 ~/Orpheus/deploy/ecosystem/secrets
+# скопировать секреты из защищённого хранилища, выставить 0600
+chmod 600 ~/Orpheus/deploy/ecosystem/secrets/*
+# при необходимости сохранить старые пути:
+mkdir -p ~/.config/orpheus
+ln -sfn ~/Orpheus/deploy/ecosystem ~/.config/orpheus/ecosystem
 systemctl --user status orpheus-ecosystem.target
-bash ~/.config/orpheus/ecosystem/scripts/orpheus-ecosystem.sh status
+bash ~/Orpheus/deploy/ecosystem/scripts/orpheus-ecosystem.sh status
 ```
 
-Системные unit'ы, таймеры, монтирования и сетевые настройки описаны в `nixos-config`.
+Системные unit'ы, таймеры и монтирования описаны в `~/Orpheus/nix/services`;
+их подключает `nixos-config` через flake input.

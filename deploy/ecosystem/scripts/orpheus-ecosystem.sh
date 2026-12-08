@@ -3,9 +3,9 @@
 # tag-sync and Navidrome notification. All actions are journald-logged.
 set -euo pipefail
 
-CONF=/home/artlaus/.config/orpheus/ecosystem
-DATA=/home/artlaus/.local/share/orpheus/ecosystem
-STATE=/home/artlaus/.local/state/orpheus/ecosystem
+CONF=/home/artlaus/Orpheus/deploy/ecosystem
+DATA=/home/artlaus/Orpheus/runtime/ecosystem
+STATE=/home/artlaus/Orpheus/state/ecosystem
 SECRETS="$CONF/secrets"
 INBOX=/mnt/Юркин-1ТА/Inbox
 LIBRARY=/mnt/Юркин-1ТА/Library
