@@ -27,6 +27,10 @@ in
       Service = {
         Type = "simple";
         ExecStart = "${daemonPkg}/bin/orpheus-daemon";
+        Environment = [
+          "ORPHEUS_MUSIC_ROOT=/mnt/Юркин-1ТА/Library"
+          "ORPHEUS_ACOUSTIC=1"
+        ];
         Restart = "on-failure";
         RestartSec = 2;
       };
