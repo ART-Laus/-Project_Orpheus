@@ -89,7 +89,8 @@ VALID_METHODS = {
     "getPlaylist", "createPlaylist", "updatePlaylist", "deletePlaylist",
     "setFavorite", "setRating", "quickScan", "playTrack", "playQueue",
     "playAlbum", "playPlaylist", "queueAdd", "playNext", "queueRemove",
-    "queueMove", "queueClear", "queueShuffle", "play", "pause", "togglePlay",
+    "queueMove", "queuePlay", "queueClear", "queueShuffle", "play", "pause",
+    "togglePlay",
     "stop", "next", "previous", "seek", "seekAbsolute", "setShuffle",
     "setRepeat", "setVolume", "setMute", "toggleFavorite",
     "getRadioState", "setMode", "startRadio", "radioStop", "radioFeedback",
@@ -2998,6 +2999,26 @@ class Daemon:
                 queue, current, resume=state.get("status") == "playing",
                 position=float(state.get("position", 0)) if current == int(state.get("queueIndex", -1)) else 0.0,
             )
+            return self.snapshot()
+        if method == "queuePlay":
+            # Jump to an explicit queue position without rebuilding the queue,
+            # preserving radio metadata and the current track order.
+            if not self.has_local_session():
+                return self.snapshot()
+            queue = list(state.get("queue") or [])
+            if not queue:
+                return self.snapshot()
+            index = clamp_int(params.get("index"), 0, len(queue) - 1, -1)
+            if index < 0:
+                return self.snapshot()
+            if not await self._playlist_matches(queue):
+                await self.reload_queue(queue, index, resume=True)
+                return self.snapshot()
+            if index != int(state.get("queueIndex", -1)):
+                await self.select_queue_index(index)
+            if state.get("status") != "playing":
+                await self.mpv.set_property("pause", False)
+                self.bump(status="playing")
             return self.snapshot()
         if method == "queueClear":
             await self.stop_playback()
